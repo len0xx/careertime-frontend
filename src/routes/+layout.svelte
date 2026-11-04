@@ -51,5 +51,21 @@
 </svelte:head>
 
 <main>
-	{@render children()}
+	<div class="primary-content">
+		{@render children()}
+	</div>
 </main>
+
+<style>
+	main {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+		padding: 0 2rem;
+	}
+
+	.primary-content {
+		width: min(800px, 90vw);
+	}
+</style>

@@ -2,6 +2,10 @@
 	import Button from '#lib/Button.svelte'
 </script>
 
+<svelte:head>
+	<title>Поиск работы на Career Time</title>
+</svelte:head>
+
 <section>
 	<h1>careertime.ru</h1>
 	<p>Найди реальную работу</p>
