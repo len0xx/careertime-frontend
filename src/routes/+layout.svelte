@@ -10,7 +10,7 @@
 
 	const description =
 		`Найди работу на ${brand}. ` +
-		'Открой для себя новые вакансии и компании,' +
+		'Открой для себя новые вакансии и компании, ' +
 		'найди единомышленников и команду мечты'
 </script>
 
@@ -58,11 +58,12 @@
 
 <style>
 	main {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
 		padding: 0 2rem;
+		width: 100vw;
 	}
 
 	.primary-content {
