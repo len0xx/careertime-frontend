@@ -43,7 +43,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		})
 	}
 
-	// Fixed backend origin: the browser cannot select an arbitrary upstream.
 	const target = new URL(BACKEND_URL)
 	target.pathname = pathname
 	target.search = search
