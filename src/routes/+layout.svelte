@@ -4,33 +4,33 @@
 
 	let { children }: LayoutProps = $props()
 
-    const brand = 'Career Time';
-    const title = 'Поиск работы на Career Time';
-    const canonicalUrl = 'https://test.careertime.ru/';
+	const brand = 'Career Time'
+	const title = 'Поиск работы на Career Time'
+	const canonicalUrl = 'https://test.careertime.ru/'
 
-    const description =
-        `Найди работу на ${brand}. ` +
-        'Открой для себя новые вакансии и компании,' +
-        'найди единомышленников и команду мечты';
+	const description =
+		`Найди работу на ${brand}. ` +
+		'Открой для себя новые вакансии и компании,' +
+		'найди единомышленников и команду мечты'
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<link rel="stylesheet" href="/styles.css" />
 
-    <meta name="description" content={description} />
+	<meta name="description" content={description} />
 
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+	<meta name="robots" content="index, follow, max-image-preview:large" />
 
-    <link rel="canonical" href={canonicalUrl} />
+	<link rel="canonical" href={canonicalUrl} />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={brand} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={brand} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta property="og:url" content={canonicalUrl} />
 
-    <!-- Add these only after creating the actual assets in static/.
+	<!-- Add these only after creating the actual assets in static/.
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -51,5 +51,5 @@
 </svelte:head>
 
 <main>
-    {@render children()}
+	{@render children()}
 </main>
