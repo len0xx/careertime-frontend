@@ -1,5 +1,5 @@
-import { env } from '$env/dynamic/private'
-import type { Handle } from '@sveltejs/kit'
+import { BACKEND_URL } from '$app/env/private'
+import type { Handle } from '@sveltejs/kit/hooks'
 
 const hopByHopHeaders = [
 	'connection',
@@ -35,7 +35,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return resolve(event)
 	}
 
-	if (!env.BACKEND_URL) {
+	if (!BACKEND_URL) {
 		console.error('BACKEND_URL is not configured')
 
 		return new Response('API proxy is not configured', {
@@ -44,7 +44,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	// Fixed backend origin: the browser cannot select an arbitrary upstream.
-	const target = new URL(env.BACKEND_URL)
+	const target = new URL(BACKEND_URL)
 	target.pathname = pathname
 	target.search = search
 
