@@ -1,108 +1,106 @@
-import { env } from '$env/dynamic/private';
-import type { Handle } from '@sveltejs/kit';
+import { env } from '$env/dynamic/private'
+import type { Handle } from '@sveltejs/kit'
 
 const hopByHopHeaders = [
-  'connection',
-  'keep-alive',
-  'proxy-authenticate',
-  'proxy-authorization',
-  'te',
-  'trailer',
-  'transfer-encoding',
-  'upgrade'
-];
+	'connection',
+	'keep-alive',
+	'proxy-authenticate',
+	'proxy-authorization',
+	'te',
+	'trailer',
+	'transfer-encoding',
+	'upgrade'
+]
 
 function cleanHeaders(source: Headers): Headers {
-  const headers = new Headers(source);
+	const headers = new Headers(source)
 
-  for (const name of (headers.get('connection') ?? '').split(',')) {
-    if (name.trim()) {
-      headers.delete(name.trim());
-    }
-  }
+	for (const name of (headers.get('connection') ?? '').split(',')) {
+		if (name.trim()) {
+			headers.delete(name.trim())
+		}
+	}
 
-  for (const name of hopByHopHeaders) {
-    headers.delete(name);
-  }
+	for (const name of hopByHopHeaders) {
+		headers.delete(name)
+	}
 
-  return headers;
+	return headers
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
-  const { pathname, search } = event.url;
+	const { pathname, search } = event.url
 
-  if (pathname !== '/api' && !pathname.startsWith('/api/')) {
-    return resolve(event);
-  }
+	if (pathname !== '/api' && !pathname.startsWith('/api/')) {
+		return resolve(event)
+	}
 
-  if (!env.BACKEND_URL) {
-    console.error('BACKEND_URL is not configured');
+	if (!env.BACKEND_URL) {
+		console.error('BACKEND_URL is not configured')
 
-    return new Response('API proxy is not configured', {
-      status: 503
-    });
-  }
+		return new Response('API proxy is not configured', {
+			status: 503
+		})
+	}
 
-  // Fixed backend origin: the browser cannot select an arbitrary upstream.
-  const target = new URL(env.BACKEND_URL);
-  target.pathname = pathname;
-  target.search = search;
+	// Fixed backend origin: the browser cannot select an arbitrary upstream.
+	const target = new URL(env.BACKEND_URL)
+	target.pathname = pathname
+	target.search = search
 
-  const headers = cleanHeaders(event.request.headers);
+	const headers = cleanHeaders(event.request.headers)
 
-  headers.delete('host');
-  headers.delete('content-length');
-  headers.delete('forwarded');
-  headers.delete('x-forwarded-for');
-  headers.delete('x-real-ip');
+	headers.delete('host')
+	headers.delete('content-length')
+	headers.delete('forwarded')
+	headers.delete('x-forwarded-for')
+	headers.delete('x-real-ip')
 
-  headers.set('x-forwarded-host', event.url.host);
-  headers.set('x-forwarded-proto', event.url.protocol.slice(0, -1));
-  headers.set('accept-encoding', 'identity');
+	headers.set('x-forwarded-host', event.url.host)
+	headers.set('x-forwarded-proto', event.url.protocol.slice(0, -1))
+	headers.set('accept-encoding', 'identity')
 
-  const method = event.request.method;
+	const method = event.request.method
 
-  const body =
-    method === 'GET' || method === 'HEAD'
-      ? undefined
-      : await event.request.arrayBuffer();
+	const body =
+		method === 'GET' || method === 'HEAD' ? undefined : await event.request.arrayBuffer()
 
-  let upstream: Response;
+	let upstream: Response
 
-  try {
-    upstream = await fetch(target, {
-      method,
-      headers,
-      body,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(30_000)
-    });
-  } catch (error) {
-    console.error('Go API request failed:', error);
+	try {
+		upstream = await fetch(target, {
+			method,
+			headers,
+			body,
+			redirect: 'manual',
+			signal: AbortSignal.timeout(30_000)
+		})
+	} catch (error) {
+		console.error('Go API request failed:', error)
 
-    return new Response('Backend unavailable', {
-      status: 502
-    });
-  }
+		return new Response('Backend unavailable', {
+			status: 502
+		})
+	}
 
-  const responseHeaders = cleanHeaders(upstream.headers);
+	const responseHeaders = cleanHeaders(upstream.headers)
 
-  responseHeaders.delete('content-length');
-  responseHeaders.delete('content-encoding');
+	responseHeaders.delete('content-length')
+	responseHeaders.delete('content-encoding')
 
-  // Preserve distinct cookies rather than joining them with commas.
-  const setCookies = upstream.headers.getSetCookie();
+	// Preserve distinct cookies rather than joining them with commas.
+	const setCookies = upstream.headers.getSetCookie()
 
-  responseHeaders.delete('set-cookie');
+	responseHeaders.delete('set-cookie')
 
-  for (const cookie of setCookies) {
-    responseHeaders.append('set-cookie', cookie);
-  }
+	for (const cookie of setCookies) {
+		responseHeaders.append('set-cookie', cookie)
+	}
 
-  return new Response(upstream.body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: responseHeaders
-  });
-};
+	return new Response(upstream.body, {
+		status: upstream.status,
+		statusText: upstream.statusText,
+		headers: responseHeaders
+	})
+}
 
